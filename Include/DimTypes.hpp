@@ -584,8 +584,25 @@ namespace DimTypes
     (DimQ<E, U, RepT, MaxDims> const& a_y,
      DimQ<E, V, RepT, MaxDims> const& a_x)
   { return ATan2(a_y.Magnitude(), a_x.Magnitude()); }
+
+  //=========================================================================//
+  // "Scalar":                                                               //
+  //=========================================================================//
+  // Currently, Scalars are DimQ RepTypes and DimQs themselves, but that can be
+  // extended by specialisation:
+  //
+  template<typename T>
+  constexpr inline bool IsScalar = IsValidDimQRepT<T>;
+
+  template<uint64_t E,  uint64_t U, typename R,  unsigned N>
+  constexpr inline bool IsScalar<DimQ<E, U, R, N>> = true;
+
+  // NB: "Scalar" is a Concept!
+  template<typename T>
+  concept Scalar  = IsScalar<std::remove_cvref_t<T>>;
 }
 // End namespace DimTypes
+
 //===========================================================================//
 // Deferred Import of "DimTypes" Elementary Functions (on "DimQ"):           //
 //===========================================================================//
