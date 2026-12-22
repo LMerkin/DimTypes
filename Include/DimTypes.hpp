@@ -16,7 +16,6 @@ namespace DimTypes
   // Bring in an entity from CEMaths, but overloaded (same-named) entities may
   // also exist in the context -- overloading resolution will then be performed:
   //
-  using CEMaths::IsComplex;
   using CEMaths::DefaultTol;
   using CEMaths::ApproxEqual;
 
@@ -334,11 +333,10 @@ namespace DimTypes
 # undef  DIMQ_ROUND_FUNC1
 # endif
 # define DIMQ_ROUND_FUNC1(FuncName)     \
-  /* Bring in CMaths::FuncName (though FuncName may be overloaded): */  \
+  /* Bring in CMaths::FuncName (though FuncName may be overloaded): */    \
   using CEMaths::FuncName;             \
   \
-  template<uint64_t E,  uint64_t  U, DimQRepT RepT, unsigned MaxDims>   \
-  requires(!IsComplex<RepT>) \
+  template<uint64_t E,  uint64_t  U, RealDimQRepT RepT, unsigned MaxDims> \
   constexpr DimQ<E, U,  RepT, MaxDims> \
   FuncName( DimQ<E, U,  RepT, MaxDims> const& a_right) \
     { return DimQ<E, U, RepT, MaxDims>(FuncName(a_right.Magnitude()));  }
@@ -358,8 +356,7 @@ namespace DimTypes
   /* Bring in CMaths::FuncName (though FuncName may be overloaded): */  \
   using CEMaths::FuncName;             \
   \
-  template<uint64_t E, uint64_t  U, DimQRepT RepT, unsigned MaxDims>    \
-  requires(!IsComplex<RepT>) \
+  template<uint64_t E, uint64_t U, RealDimQRepT RepT, unsigned MaxDims> \
   constexpr DimQ<E, U, RepT, MaxDims>  \
   FuncName( DimQ<E, U, RepT, MaxDims> const& a_x,   \
             DimQ<E, U, RepT, MaxDims> const& a_y)   \
@@ -375,8 +372,9 @@ namespace DimTypes
   //-------------------------------------------------------------------------//
   // "ApproxEqual" (w/o "s", as in "CEMaths"):                               //
   //-------------------------------------------------------------------------//
-  template<uint64_t E, uint64_t U, uint64_t V, DimQRepT RepT, unsigned MaxDims>
-  requires(Bits::Encodings<RepT, MaxDims>::UnitsOK(E, U, V) && !IsComplex<RepT>)
+  template
+    <uint64_t E, uint64_t U, uint64_t V, RealDimQRepT RepT, unsigned MaxDims>
+  requires(Bits::Encodings<RepT, MaxDims>::UnitsOK(E, U, V))
   constexpr bool ApproxEqual
   (
     DimQ<E, U, RepT, MaxDims> const& a_left,
@@ -518,12 +516,12 @@ namespace DimTypes
 # ifdef  DIMLESS_UNARY_FUNC
 # undef  DIMLESS_UNARY_FUNC
 # endif
-# define DIMLESS_UNARY_FUNC(FuncName, Requires)        \
+# define DIMLESS_UNARY_FUNC(FuncName, Real) \
   /* Bring in CEMaths::FuncName (though it may be overloaded): */      \
   using CEMaths::FuncName;   \
   \
   /* We must have E == 0, but U != 0 is allowed as above:      */      \
-  template<uint64_t U, DimQRepT RepT, unsigned MaxDims>   Requires     \
+  template<uint64_t U, Real##DimQRepT RepT, unsigned MaxDims>          \
   constexpr RepT FuncName(DimQ<0, U, RepT, MaxDims> const& a_right)    \
   { \
     /* NB: The following call to "FuncName" MAY OR MAY NOT BE from */  \
@@ -531,21 +529,21 @@ namespace DimTypes
     return FuncName(a_right.Magnitude()); \
   }
   DIMLESS_UNARY_FUNC(Exp,)
-  DIMLESS_UNARY_FUNC(Log,    requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(Log2,   requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(Log10,  requires(!IsComplex<RepT>))
+  DIMLESS_UNARY_FUNC(Log,    Real)
+  DIMLESS_UNARY_FUNC(Log2,   Real)
+  DIMLESS_UNARY_FUNC(Log10,  Real)
   DIMLESS_UNARY_FUNC(Cos,)
   DIMLESS_UNARY_FUNC(Sin,)
   DIMLESS_UNARY_FUNC(Tan,)
-  DIMLESS_UNARY_FUNC(ATan,   requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(ASin,   requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(ACos,   requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(CosH,   requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(SinH,   requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(TanH,   requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(ACosH,  requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(ASinH,  requires(!IsComplex<RepT>))
-  DIMLESS_UNARY_FUNC(ATanH,  requires(!IsComplex<RepT>))
+  DIMLESS_UNARY_FUNC(ATan,   Real)
+  DIMLESS_UNARY_FUNC(ASin,   Real)
+  DIMLESS_UNARY_FUNC(ACos,   Real)
+  DIMLESS_UNARY_FUNC(CosH,   Real)
+  DIMLESS_UNARY_FUNC(SinH,   Real)
+  DIMLESS_UNARY_FUNC(TanH,   Real)
+  DIMLESS_UNARY_FUNC(ACosH,  Real)
+  DIMLESS_UNARY_FUNC(ASinH,  Real)
+  DIMLESS_UNARY_FUNC(ATanH,  Real)
 # undef DIMLESS_UNARY_FUNC
 
   //-------------------------------------------------------------------------//
@@ -558,9 +556,8 @@ namespace DimTypes
   /* Bring in CEMaths::Pred: */ \
   using CEMaths::Pred; \
   \
-  template<uint64_t E, uint64_t U, DimQRepT RepT, unsigned MaxDims> \
-  requires(!IsComplex<RepT>)    \
-  constexpr bool Pred(DimQ<E, U, RepT, MaxDims>   const& a_right)   \
+  template<uint64_t E, uint64_t U, RealDimQRepT RepT, unsigned MaxDims> \
+  constexpr bool Pred  (DimQ<E, U, RepT, MaxDims>     const& a_right)   \
   { return Pred(a_right.Magnitude()); }
 
   DIMQ_PRED(IsZero)
@@ -576,9 +573,9 @@ namespace DimTypes
   //-------------------------------------------------------------------------//
   using CEMaths::ATan2;
 
-  template<uint64_t E, uint64_t U, uint64_t V, DimQRepT RepT,
+  template<uint64_t E, uint64_t U, uint64_t V, RealDimQRepT RepT,
            unsigned MaxDims>
-  requires(Bits::Encodings<RepT,MaxDims>::UnitsOK(E,U,V) && !IsComplex<RepT>)
+  requires(Bits::Encodings<RepT,MaxDims>::UnitsOK(E,U,V))
   constexpr  RepT   ATan2
     (DimQ<E, U, RepT, MaxDims> const& a_y,
      DimQ<E, V, RepT, MaxDims> const& a_x)
@@ -590,8 +587,8 @@ namespace DimTypes
   // Specialisation of "IsComplexImpl" for "DimQ" (NOT of "IsComplex"!): Lifts
   // the "RepT" property:
   template<uint64_t E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
-  constexpr inline bool CEMaths::IsComplexImpl<DimQ<E, U, RepT, MaxDims>> =
-    CEMaths::IsComplexImpl<RepT>;
+  constexpr inline bool IsComplexImpl<DimQ<E, U, RepT, MaxDims>> =
+    IsComplexImpl<RepT>;
 
   // "IsScalar":
   // Currently, Scalars are DimQ RepTypes and DimQs themselves, but that can be
@@ -604,7 +601,7 @@ namespace DimTypes
 
   // "Scalar" as a Concept:
   template<typename T>
-  concept Scalar     =  UnQualified<T> && IsScalar<T>;
+  concept Scalar     =  IsUnQualified<T> && IsScalar<T>;
 
   // "RealScalar"  Concept (covers "DimQ"s as well):
   template<typename T>

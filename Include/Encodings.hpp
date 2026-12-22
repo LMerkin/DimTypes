@@ -19,7 +19,6 @@ namespace DimTypes::Bits
   // Bring in an entity from CEMaths, but overloaded (same-named) entities may
   // also exist in the context -- overloading resolution will then be performed:
   //
-  using CEMaths::IsComplex;
   using CEMaths::SqRt;
   using CEMaths::CbRt;
   using CEMaths::Pow;

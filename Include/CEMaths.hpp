@@ -5,6 +5,7 @@
 //===========================================================================//
 #pragma  once
 #include "CompilerMacros.h"
+#include "ValidRepTs.h"
 #include <cmath>
 #include <cassert>
 #include <cfloat>
@@ -123,18 +124,6 @@ namespace DimTypes::CEMaths
   //=========================================================================//
   // Predicates:                                                             //
   //=========================================================================//
-  //-------------------------------------------------------------------------//
-  // "IsComplex":                                                            //
-  //-------------------------------------------------------------------------//
-  template<typename F>
-  constexpr inline bool IsComplexImpl                  = false;
-
-  template<typename F>
-  constexpr inline bool IsComplexImpl<std::complex<F>> = true;
-
-  template<typename F>
-  constexpr inline bool IsComplex = IsComplexImpl<std::remove_cvref_t<F>>;
-
   //-------------------------------------------------------------------------//
   // Others (for "DimQ" API compatibility):                                  //
   //-------------------------------------------------------------------------//
@@ -2276,7 +2265,6 @@ namespace DimTypes::CEMaths
 #endif
 #define IMPORT_CEMATHS_FUNCS                \
   using DimTypes::CEMaths::ToNewRepT;       \
-  using DimTypes::CEMaths::IsComplex;       \
   using DimTypes::CEMaths::Abs;             \
   using DimTypes::CEMaths::UniformNorm;     \
   using DimTypes::CEMaths::Floor;           \

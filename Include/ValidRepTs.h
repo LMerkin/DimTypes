@@ -8,9 +8,27 @@
 
 namespace DimTypes
 {
-  //=========================================================================//
-  // Representation Types:                                                   //
-  //=========================================================================//
+  //-------------------------------------------------------------------------//
+  // "IsComplex" Predicate:                                                  //
+  //-------------------------------------------------------------------------//
+  template<typename F>
+  constexpr inline bool IsComplexImpl                  = false;
+
+  template<typename F>
+  constexpr inline bool IsComplexImpl<std::complex<F>> = true;
+
+  template<typename F>
+  constexpr inline bool IsComplex = IsComplexImpl<std::remove_cvref_t<F>>;
+
+  //-------------------------------------------------------------------------//
+  // "IsUnQualified" Predicate:                                              //
+  //-------------------------------------------------------------------------//
+  template<typename R>
+  constexpr inline bool IsUnQualified = std::same_as<R, std::remove_cvref_t<R>>;
+
+  //-------------------------------------------------------------------------//
+  // "IsValidDimQRepT" Predicate and "[Real]DimQRepT" Concepts:              //
+  //-------------------------------------------------------------------------//
   // The Category of Types "R" which can serve as "RepT"s in "DimQ"s, implemen-
   // ted via the following predicate.
   // NB: This predicate can be further EXTENDED (unlike Concepts)  by partial
@@ -24,20 +42,28 @@ namespace DimTypes
   constexpr inline bool IsValidDimQRepT<std::complex<R>> =
     std::is_floating_point_v<R>;
 
-  // "UnQualified": Required in the following:
-  template<typename R>
-  concept UnQualified = std::same_as<R, std::remove_cvref_t<R>>;
-
   // Then the Concept (rather than a Predicate) for valid "DimQ" RepTypes:
   template<typename R>
-  concept DimQRepT    = UnQualified<R> && IsValidDimQRepT<R>;
+  concept DimQRepT     = IsUnQualified<R> && IsValidDimQRepT<R>;
 
-  // Conversions of RepTypes (NB: again as a Concept):
+  // "RealDimQRepT" Concept:
+  template<typename R>
+  concept RealDimQRepT = !IsComplex<R>  && DimQRepT<R>;
+
+  //-------------------------------------------------------------------------//
+  // Conversions of RepTypes (NB: again as Concepts):                        //
+  //-------------------------------------------------------------------------//
   template<typename From, typename To>
   concept DimQRepConv =
     DimQRepT<From> &&
     DimQRepT<To>   &&
     std::is_constructible_v<To, From const&>;
+
+  // And similar for Real RepTypes:
+  template<typename From, typename To>
+  concept RealDimQRepConv =
+    RealDimQRepT<From> &&
+    RealDimQRepT<To>   &&
+    DimQRepConv<From, To>;
 }
 // End namespace DimTypes
-
