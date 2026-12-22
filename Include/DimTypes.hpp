@@ -585,20 +585,30 @@ namespace DimTypes
   { return ATan2(a_y.Magnitude(), a_x.Magnitude()); }
 
   //=========================================================================//
-  // "Scalar":                                                               //
+  // "IsComplex" for "DimQ", "Scalar" and "RealScalar":                      //
   //=========================================================================//
+  // Specialisation of "IsComplexImpl" for "DimQ" (NOT of "IsComplex"!): Lifts
+  // the "RepT" property:
+  template<uint64_t E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
+  constexpr inline bool CEMaths::IsComplexImpl<DimQ<E, U, RepT, MaxDims>> =
+    CEMaths::IsComplexImpl<RepT>;
+
+  // "IsScalar":
   // Currently, Scalars are DimQ RepTypes and DimQs themselves, but that can be
   // extended by specialisation:
-  //
   template<typename T>
   constexpr inline bool IsScalar = IsValidDimQRepT<T>;
 
-  template<uint64_t E,  uint64_t U, typename R,  unsigned N>
-  constexpr inline bool IsScalar<DimQ<E, U, R, N>> = true;
+  template<uint64_t E,  uint64_t U, DimQRepT R, unsigned N>
+  constexpr inline bool IsScalar<DimQ <E, U, R, N>> = true;
 
-  // NB: "Scalar" is a Concept!
+  // "Scalar" as a Concept:
   template<typename T>
-  concept Scalar  = IsScalar<std::remove_cvref_t<T>>;
+  concept Scalar     =  UnQualified<T> && IsScalar<T>;
+
+  // "RealScalar"  Concept (covers "DimQ"s as well):
+  template<typename T>
+  concept RealScalar =  Scalar<T>      && !IsComplex<T>;
 }
 // End namespace DimTypes
 
