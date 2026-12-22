@@ -180,7 +180,7 @@
     ? DimTypes::Bits::DefMaxDims \
     : unsigned{MaxDims};         \
   using DimQ_DefRepT = DefRepT;  \
-  template<typename RepT>        \
+  template<::DimTypes::DimQRepT RepT> \
   using DimQ_Encs    = DimTypes::Bits::Encodings<RepT, DimQ_MaxDims>; \
   \
   /*-----------------------------------------------------------------------*/ \
@@ -199,7 +199,7 @@
   template<unsigned Dim, unsigned Unit> \
   constexpr inline char const* UnitNameStr = nullptr;  \
   \
-  template<unsigned Dim, unsigned Unit, typename RepT> \
+  template<unsigned Dim, unsigned Unit, ::DimTypes::DimQRepT RepT> \
   constexpr inline  RepT UnitScale = RepT(NAN); \
   \
   /*-----------------------------------------------------------------------*/ \
@@ -210,7 +210,7 @@
   /*-----------------------------------------------------------------------*/ \
   /* Create "DimLess" Types (monomorphic and RepT-polymorphic):            */ \
   /*-----------------------------------------------------------------------*/ \
-  template<typename RepT> \
+  template<::DimTypes::DimQRepT RepT>        \
   using DimLessT = DimTypes::DimQ<0, 0, RepT, DimQ_MaxDims>; \
   using DimLess  = DimLessT <DimQ_DefRepT>;  \
   /* "_U" suffix is for DimLess Literals: */ \
@@ -433,7 +433,7 @@
     (unsigned(MK_UNITS_ENUM_NAME DimDcl::GET_FUND_UNIT DimDcl) == 0); \
   \
   /* RepT-polymorphic version: */ \
-  template<typename    RepT>      \
+  template<::DimTypes::DimQRepT  RepT> \
   using GET_DIM_NAME_T DimDcl =   \
      DimTypes::DimQ   \
     <DimQ_Encs<RepT>::DimExp(unsigned(DimsE::GET_DIM_NAME DimDcl)),    \
@@ -446,7 +446,7 @@
   /*-----------------------------------------------------------------------*/ \
   /* Simplified Conversion: "To_{DimName}" (assuming the FundUnit):        */ \
   /*-----------------------------------------------------------------------*/ \
-  template<uint64_t E, uint64_t U, typename RepT> \
+  template<uint64_t E, uint64_t U, ::DimTypes::DimQRepT RepT> \
   constexpr DimTypes::DimQ \
     <E, \
      DimQ_Encs<RepT>::SetUnit(U, unsigned(DimsE:: GET_DIM_NAME DimDcl), 0), \
@@ -478,7 +478,7 @@
   template<typename T> \
   constexpr inline bool MK_IS_ANY DimDcl = false;  \
   \
-  template<uint64_t E, uint64_t U, typename RepT>  \
+  template<uint64_t E, uint64_t U, ::DimTypes::DimQRepT RepT>   \
   constexpr inline bool MK_IS_ANY DimDcl    \
     <DimTypes::DimQ<E, U, RepT, DimQ_MaxDims>> =   \
     (E == DimTypes::Bits::Encodings<RepT, DimQ_MaxDims>::DimExp \
@@ -513,8 +513,8 @@
   /*-----------------------------------------------------------------------*/ \
   /* "UnitScale" Specialisation for this Unit:                             */ \
   /*-----------------------------------------------------------------------*/ \
-  template<typename RepT> \
-  constexpr inline  RepT UnitScale     \
+  template<::DimTypes::DimQRepT RepT> \
+  constexpr inline  RepT UnitScale    \
     <unsigned(DimsE::DimName), \
      unsigned(MK_UNITS_ENTRY_NAME(DimName,UnitName)), \
      RepT> = \
@@ -524,7 +524,7 @@
   /* HERE the full user-level "DimQ" types are created:                    */ \
   /*-----------------------------------------------------------------------*/ \
   /* RepT-polymorphic version: */ \
-  template<typename RepT> \
+  template<::DimTypes::DimQRepT RepT> \
   using MK_DIMQ_TYPE_ALIAS_T(DimName, UnitName) =       \
      DimTypes::DimQ \
     <DimQ_Encs<RepT>::DimExp(unsigned(DimsE::DimName)), \
@@ -554,7 +554,7 @@
   /*-----------------------------------------------------------------------*/ \
   /* Conversion function for DimQs: "To_{DimName}_{UnitName}:              */ \
   /*-----------------------------------------------------------------------*/ \
-  template<uint64_t E, uint64_t U, typename RepT> \
+  template<uint64_t E, uint64_t U, ::DimTypes::DimQRepT RepT> \
   constexpr DimTypes::DimQ   \
     <E, \
      /* The Target Unit:  */ \
@@ -598,7 +598,7 @@
   /*-----------------------------------------------------------------------*/ \
   /* "Put": Safe outputting of a "DimQ" into a given Buffer:               */ \
   /*-----------------------------------------------------------------------*/ \
-  template<uint64_t E, uint64_t U, typename RepT> \
+  template<uint64_t E, uint64_t U, ::DimTypes::DimQRepT RepT> \
   char* Put \
   ( \
     DimTypes::DimQ<E, U, RepT, DimQ_MaxDims> const& a_dimq, \
@@ -633,7 +633,7 @@
   /* "ToStr": Conversion of "DimQ" into a fixed-size string:               */ \
   /*-----------------------------------------------------------------------*/ \
   /* XXX: Are 64 bytes OK for most use cases? */   \
-  template<size_t Sz = 64, uint64_t E, uint64_t U, typename RepT> \
+  template<size_t Sz = 64, uint64_t E, uint64_t U, ::DimTypes::DimQRepT RepT> \
   inline std::array<char, Sz> ToStr \
     (DimTypes::DimQ<E, U, RepT, DimQ_MaxDims> const& a_dimq)      \
   { \
@@ -646,11 +646,11 @@
   /*-----------------------------------------------------------------------*/ \
   /* Output: "operator<<":                                                 */ \
   /*-----------------------------------------------------------------------*/ \
-  template<uint64_t E, uint64_t U, typename RepT> \
+  template<uint64_t E, uint64_t U, ::DimTypes::DimQRepT RepT> \
   std::ostream& operator<< \
   ( \
-     std::ostream&                         a_os,            \
-     DimTypes::DimQ<E, U, RepT, DimQ_MaxDims> const& a_dimq \
+     std::ostream&                         a_os,              \
+     DimTypes::DimQ<E, U, RepT, DimQ_MaxDims> const& a_dimq   \
   ) \
   { return a_os << ToStr(a_dimq).data(); }
 
@@ -728,7 +728,7 @@
 #define MK_DIMS_FMT(USER_NS) \
   namespace std \
   { \
-    template<uint64_t E,  uint64_t U,  typename RepT> \
+    template<uint64_t E,  uint64_t U,  ::DimTypes::DimQRepT RepT>       \
     struct formatter<DimTypes::DimQ<E, U, RepT, USER_NS::DimQ_MaxDims>> \
     { \
       constexpr auto parse(std::format_parse_context& a_ctx)  \

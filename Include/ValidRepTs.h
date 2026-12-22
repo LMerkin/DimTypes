@@ -24,7 +24,11 @@ namespace DimTypes
   constexpr inline bool IsValidDimQRepT<std::complex<R>> =
     std::is_floating_point_v<R>;
 
-  // Conversions of RepTypes (NB: as a Concept, there are reasons for that):
+  // As above, but as a Concept:
+  template<typename R>
+  concept DimQRepT  =   IsValidDimQRepT<R>;
+
+  // Conversions of RepTypes (NB: again as a Concept):
   template<typename From, typename To>
   concept DimQRepConv =
     IsValidDimQRepT<From> &&

@@ -30,8 +30,7 @@ namespace DimTypes
   // a complex or multiple-precision type, to provide better data locality;
   // "MaxDims" can be 7, 8 or 9:
   //
-  template<uint64_t E,  uint64_t U, typename RepT, unsigned MaxDims>
-  requires IsValidDimQRepT<RepT>
+  template<uint64_t E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
   class DimQ
   {
   private:
@@ -101,7 +100,7 @@ namespace DimTypes
 
     // The following function converts "DimQ" to the Underlying Field Type
     // ("RepT"), but ONLY if the arg is actually dimension-less:
-    template<typename R> requires(DimQRepConv<RepT, R> && E == 0)
+    template<DimQRepT R> requires(E == 0)
     constexpr explicit   operator R() const
       { return R(m_val); }
     // NB:  In addition, for some types (eg Angles expressed in Radians), the
@@ -310,7 +309,7 @@ namespace DimTypes
   // Conversion TO another Rep (E, U and MaxDims are unchanged):             //
   //-------------------------------------------------------------------------//
   template<typename ToR,   // "ToR" must be explicit, other params are inferred
-           uint64_t E, uint64_t U, typename RepT, unsigned MaxDims>
+           uint64_t E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
   requires DimQRepConv<RepT,   ToR>
   constexpr
      DimQ<E, U, ToR,  MaxDims> ToNewRepT
@@ -338,7 +337,7 @@ namespace DimTypes
   /* Bring in CMaths::FuncName (though FuncName may be overloaded): */  \
   using CEMaths::FuncName;             \
   \
-  template<uint64_t E,  uint64_t  U, typename RepT, unsigned MaxDims>   \
+  template<uint64_t E,  uint64_t  U, DimQRepT RepT, unsigned MaxDims>   \
   requires(!IsComplex<RepT>) \
   constexpr DimQ<E, U,  RepT, MaxDims> \
   FuncName( DimQ<E, U,  RepT, MaxDims> const& a_right) \
@@ -359,7 +358,7 @@ namespace DimTypes
   /* Bring in CMaths::FuncName (though FuncName may be overloaded): */  \
   using CEMaths::FuncName;             \
   \
-  template<uint64_t E, uint64_t  U, typename RepT, unsigned MaxDims>    \
+  template<uint64_t E, uint64_t  U, DimQRepT RepT, unsigned MaxDims>    \
   requires(!IsComplex<RepT>) \
   constexpr DimQ<E, U, RepT, MaxDims>  \
   FuncName( DimQ<E, U, RepT, MaxDims> const& a_x,   \
@@ -376,7 +375,7 @@ namespace DimTypes
   //-------------------------------------------------------------------------//
   // "ApproxEqual" (w/o "s", as in "CEMaths"):                               //
   //-------------------------------------------------------------------------//
-  template<uint64_t E, uint64_t U, uint64_t V, typename RepT, unsigned MaxDims>
+  template<uint64_t E, uint64_t U, uint64_t V, DimQRepT RepT, unsigned MaxDims>
   requires(Bits::Encodings<RepT, MaxDims>::UnitsOK(E, U, V) && !IsComplex<RepT>)
   constexpr bool ApproxEqual
   (
@@ -391,7 +390,7 @@ namespace DimTypes
   //-------------------------------------------------------------------------//
   // XXX: For "a_right", E==0 is required; U != 0 is allowed:
   //
-  template<uint64_t U, typename R, typename RepT, unsigned MaxDims>
+  template<uint64_t U, typename R, DimQRepT RepT, unsigned MaxDims>
   requires(DimQRepConv<R, RepT>)
   constexpr DimQ<0, U, RepT,  MaxDims>
   operator+
@@ -401,7 +400,7 @@ namespace DimTypes
   )
   { return a_right + a_left; }
 
-  template<uint64_t U, typename R, typename RepT, unsigned MaxDims>
+  template<uint64_t U, typename R, DimQRepT RepT, unsigned MaxDims>
   requires(DimQRepConv<R, RepT>)
   constexpr DimQ<0, U, RepT,  MaxDims>
   operator-
@@ -417,14 +416,14 @@ namespace DimTypes
   //-------------------------------------------------------------------------//
   // Multiplication, Division:                                               //
   //-------------------------------------------------------------------------//
-  template<typename R, uint64_t E, uint64_t U, typename RepT, unsigned MaxDims>
+  template<typename R, uint64_t E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
   requires(DimQRepConv<R, RepT>)
   constexpr
   DimQ<E, U, RepT, MaxDims> operator*
     (R const& a_left, DimQ<E, U, RepT, MaxDims> const& a_right)
     { return DimQ<E, U, RepT, MaxDims>(RepT(a_left)  * a_right.Magnitude()); }
 
-  template<typename R, uint64_t E, uint64_t U, typename RepT, unsigned MaxDims>
+  template<typename R, uint64_t E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
   requires(DimQRepConv<R, RepT>)
   constexpr auto    // Using "auto" here for brievity
   operator/ (R const& a_left, DimQ<E, U,  RepT, MaxDims> const& a_right)
@@ -444,7 +443,7 @@ namespace DimTypes
   // "IPow": Integral Power:                                                 //
   //-------------------------------------------------------------------------//
   template<int M,   // "M" must be explicit, other params are inferred:
-           uint64_t E, uint64_t  U, typename RepT, unsigned MaxDims>
+           uint64_t E, uint64_t  U, DimQRepT RepT, unsigned MaxDims>
   constexpr auto
   IPow(DimQ<E, U, RepT, MaxDims> const& a_right)
   {
@@ -458,12 +457,12 @@ namespace DimTypes
   //-------------------------------------------------------------------------//
   // "Sqr" and "Cube" are particularly-important cases of "IPow":            //
   //-------------------------------------------------------------------------//
-  template<uint64_t  E, uint64_t U, typename RepT, unsigned MaxDims>
+  template<uint64_t  E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
   constexpr auto
   Sqr(DimQ<E, U, RepT, MaxDims> const& a_right)
     { return IPow<2>(a_right); }
 
-  template<uint64_t  E, uint64_t U, typename RepT, unsigned MaxDims>
+  template<uint64_t  E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
   constexpr auto
   Cube(DimQ<E, U, RepT, MaxDims> const& a_right)
     { return IPow<3>(a_right); }
@@ -479,7 +478,7 @@ namespace DimTypes
   // if it can be reduced to a composition of "SqRt" and "CbRt":
   //
   template<int M, int N, // "M" and "N" must be explicit, others are inferred
-           uint64_t   E, uint64_t U, typename RepT, unsigned MaxDims>
+           uint64_t   E, uint64_t U, DimQRepT RepT, unsigned MaxDims>
   constexpr auto
   RPow(DimQ<E, U, RepT, MaxDims> const& a_right)
   {
@@ -499,12 +498,12 @@ namespace DimTypes
   //-------------------------------------------------------------------------//
   // Here M==1, so "CleanUpUnits" is not required (it is only needed for M==0):
   //
-  template<uint64_t  E,  uint64_t U, typename RepT, unsigned MaxDims>
+  template<uint64_t  E,  uint64_t U, DimQRepT RepT, unsigned MaxDims>
   constexpr auto
   SqRt(DimQ<E, U, RepT, MaxDims> const& a_right)
     { return RPow<1,2>(a_right); }
 
-  template<uint64_t  E,  uint64_t U, typename RepT, unsigned MaxDims>
+  template<uint64_t  E,  uint64_t U, DimQRepT RepT, unsigned MaxDims>
   constexpr auto
   CbRt(DimQ<E, U, RepT, MaxDims> const& a_right)
     { return RPow<1,3>(a_right); }
@@ -524,7 +523,7 @@ namespace DimTypes
   using CEMaths::FuncName;   \
   \
   /* We must have E == 0, but U != 0 is allowed as above:      */      \
-  template<uint64_t U, typename RepT, unsigned MaxDims>   Requires     \
+  template<uint64_t U, DimQRepT RepT, unsigned MaxDims>   Requires     \
   constexpr RepT FuncName(DimQ<0, U, RepT, MaxDims> const& a_right)    \
   { \
     /* NB: The following call to "FuncName" MAY OR MAY NOT BE from */  \
@@ -559,7 +558,7 @@ namespace DimTypes
   /* Bring in CEMaths::Pred: */ \
   using CEMaths::Pred; \
   \
-  template<uint64_t E, uint64_t U, typename RepT, unsigned MaxDims> \
+  template<uint64_t E, uint64_t U, DimQRepT RepT, unsigned MaxDims> \
   requires(!IsComplex<RepT>)    \
   constexpr bool Pred(DimQ<E, U, RepT, MaxDims>   const& a_right)   \
   { return Pred(a_right.Magnitude()); }
@@ -577,7 +576,7 @@ namespace DimTypes
   //-------------------------------------------------------------------------//
   using CEMaths::ATan2;
 
-  template<uint64_t E, uint64_t U, uint64_t V, typename RepT,
+  template<uint64_t E, uint64_t U, uint64_t V, DimQRepT RepT,
            unsigned MaxDims>
   requires(Bits::Encodings<RepT,MaxDims>::UnitsOK(E,U,V) && !IsComplex<RepT>)
   constexpr  RepT   ATan2

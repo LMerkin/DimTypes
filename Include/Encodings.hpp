@@ -1,11 +1,12 @@
 // vim:ts=2:et
 //===========================================================================//
-//                             "DimTypes/Encodings.hpp":                     //
+//                            "DimTypes/Encodings.hpp":                      //
 //         Encoding/Decoding of Dimension Exponents and Unit Vectors         //
 //===========================================================================//
 #pragma once
 #include "CEMaths.hpp"
 #include "CompilerMacros.h"
+#include "ValidRepTs.h"
 #include <complex>
 #include <cstdio>
 #include <cmath>
@@ -40,7 +41,7 @@ namespace DimTypes::Bits
   //
   constexpr inline unsigned DefMaxDims = 8;
 
-  template<typename RepT, unsigned MaxDims>
+  template<DimQRepT RepT, unsigned MaxDims>
   class Encodings
   {
   public:
