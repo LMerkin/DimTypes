@@ -100,7 +100,7 @@ namespace DimTypes
 
     // The following function converts "DimQ" to the Underlying Field Type
     // ("RepT"), but ONLY if the arg is actually dimension-less:
-    template<DimQRepT R> requires(E == 0)
+    template<typename R> requires(DimQRepConv<RepT, R> && E == 0)
     constexpr explicit   operator R() const
       { return R(m_val); }
     // NB:  In addition, for some types (eg Angles expressed in Radians), the
