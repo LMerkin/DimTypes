@@ -24,15 +24,19 @@ namespace DimTypes
   constexpr inline bool IsValidDimQRepT<std::complex<R>> =
     std::is_floating_point_v<R>;
 
-  // As above, but as a Concept:
+  // "UnQualified": Required in the following:
   template<typename R>
-  concept DimQRepT  =   IsValidDimQRepT<R>;
+  concept UnQualified = std::same_as<R, std::remove_cvref_t<R>>;
+
+  // Then the Concept (rather than a Predicate) for valid "DimQ" RepTypes:
+  template<typename R>
+  concept DimQRepT    = UnQualified<R> && IsValidDimQRepT<R>;
 
   // Conversions of RepTypes (NB: again as a Concept):
   template<typename From, typename To>
   concept DimQRepConv =
-    IsValidDimQRepT<From> &&
-    IsValidDimQRepT<To>   &&
+    DimQRepT<From> &&
+    DimQRepT<To>   &&
     std::is_constructible_v<To, From const&>;
 }
 // End namespace DimTypes
