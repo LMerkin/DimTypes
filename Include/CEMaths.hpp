@@ -165,6 +165,7 @@ namespace DimTypes::CEMaths
   // ordering wrt "specificity" of args. The "R" arg is explicit, the "T" arg is
   // deduced:
   template<typename R, typename T>
+  requires(std::constructible_from<R, T const&>)
   constexpr R ToNewRepT(T const& a_v) { return R(a_v); }
 
   //-------------------------------------------------------------------------//
