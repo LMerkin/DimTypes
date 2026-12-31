@@ -5,6 +5,8 @@
 #define  DIMTYPES_FORCE_OWN_ELEM_FUNCS_IMPL 1
 #include "DimTypes/DimTypes.hpp"
 #include <cstdio>
+#include <concepts>
+#include <utility>
 
 namespace
 {
@@ -64,6 +66,24 @@ int main()
     8.997011408268049e-10  / (1.0 + 1.0 / EMRat) *
     IPow<3>(1.0_AU)        / IPow<2>(1.0_day);
 
+  //-------------------------------------------------------------------------//
+  // Verify Accessor LifeTimes:                                              //
+  //-------------------------------------------------------------------------//
+  static_assert(requires(Len& x, Len const& y)
+  {
+    { x.Magnitude() }            -> std::same_as<double const&>;
+    { y.Magnitude() }            -> std::same_as<double const&>;
+    { std::move(x).Magnitude() } -> std::same_as<double>;
+    { std::move(y).Magnitude() } -> std::same_as<double>;
+  });
+
+  static_assert([]()
+  {
+    auto const& m = (Len(2.0) + Len(3.0)).Magnitude();
+    return m == 5.0;
+  }());
+
+  //-------------------------------------------------------------------------//
   Mass   zero;
   Mass   tonne = Mass(1000.0) + zero; // Assuming "kg" which is the FundUnit
   auto tn1     = CbRt(tonne);
